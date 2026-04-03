@@ -12,7 +12,7 @@ import (
 	"github.com/pressly/goose/v3"
 	"go.uber.org/fx"
 
-	prod_26_ind1 "backend"
+	AB_testing "backend"
 	"backend/internal/domain/entities"
 	"backend/internal/infra/config"
 	"backend/internal/infra/logger"
@@ -49,7 +49,7 @@ func NewPostgresConnection(
 				return err
 			}
 			if cfg.IsControl {
-				goose.SetBaseFS(prod_26_ind1.PostgresMigrations)
+				goose.SetBaseFS(AB_testing.PostgresMigrations)
 				goose.SetLogger(&logger.ZapGooseAdapter{Zap: l.Zap})
 
 				if err := goose.SetDialect("postgres"); err != nil {

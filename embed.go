@@ -1,4 +1,4 @@
-package prod_26_ind1
+package AB_testing
 
 import "embed"
 

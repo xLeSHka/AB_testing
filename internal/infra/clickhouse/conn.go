@@ -11,7 +11,7 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2"
 	"go.uber.org/fx"
 
-	prod_26_ind1 "backend"
+	AB_testing "backend"
 	"backend/internal/infra/config"
 	"backend/internal/infra/logger"
 )
@@ -121,7 +121,7 @@ func RunMigrations(ctx context.Context, logger *logger.Logger, conn clickhouse.C
 		applied[v] = struct{}{}
 	}
 
-	entries, err := prod_26_ind1.ClickHouseMigrations.ReadDir("sql/migrations/clickhouse")
+	entries, err := AB_testing.ClickHouseMigrations.ReadDir("sql/migrations/clickhouse")
 	if err != nil {
 		return err
 	}
@@ -144,7 +144,7 @@ func RunMigrations(ctx context.Context, logger *logger.Logger, conn clickhouse.C
 			continue
 		}
 
-		sqlBytes, err := prod_26_ind1.ClickHouseMigrations.ReadFile("sql/migrations/clickhouse/" + entry.Name())
+		sqlBytes, err := AB_testing.ClickHouseMigrations.ReadFile("sql/migrations/clickhouse/" + entry.Name())
 		if err != nil {
 			return err
 		}

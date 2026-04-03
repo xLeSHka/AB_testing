@@ -6,9 +6,10 @@ COPY go.mod go.sum ./
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download
-
+RUN go install github.com/swaggo/swag/cmd/swag@latest
 COPY . .
 
+RUN swag init -g ./cmd/control/main.go -d . --parseDependency --parseInternal
 ENV CGO_ENABLED=0 GOOS=linux
 
 RUN --mount=type=cache,target=/go/pkg/mod \
