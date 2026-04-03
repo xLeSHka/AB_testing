@@ -1,0 +1,970 @@
+{
+  "uid": "exp-data-quality",
+  "title": "8.2 Качество данных эксперимента",
+  "tags": ["experimentation", "data-quality", "dq"],
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": { "from": "now-3h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "experiment_id",
+        "label": "Experiment",
+        "type": "query",
+        "datasource": { "uid": "prometheus" },
+        "query": "label_values(exp_dq_attributed_total, experiment_id)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "sort": 1,
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+
+    {
+      "id": 100,
+      "type": "row",
+      "title": "🔍 Обзор: ключевые индикаторы качества",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 },
+      "collapsed": false
+    },
+
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "% Отклонённых событий",
+      "description": "Доля отклонённых событий от всех полученных за выбранный период. Порог предупреждения: >2%. Критический: >5%.",
+      "gridPos": { "x": 0, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "min": 0,
+          "max": 100,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 2 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum(rate(exp_dq_rejected_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) / (sum(rate(exp_dq_rejected_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + sum(rate(exp_dq_attributed_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + sum(rate(exp_dq_duplicated_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + sum(rate(exp_dq_pending_stored_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + 0.000001)",
+          "legendFormat": "% отклонено"
+        }
+      ]
+    },
+
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "% Дублей",
+      "description": "Доля дублей от всех событий по выбранному эксперименту.",
+      "gridPos": { "x": 4, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "min": 0,
+          "max": 100,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 3 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum(rate(exp_dq_duplicated_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) / (sum(rate(exp_dq_attributed_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + sum(rate(exp_dq_duplicated_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + sum(rate(exp_dq_pending_stored_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + 0.000001)",
+          "legendFormat": "% дублей"
+        }
+      ]
+    },
+
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Полнота атрибуции",
+      "description": "Доля успешно атрибутированных событий от суммы (attributed + pending_stored). Падение ниже 80% — сигнал тревоги.",
+      "gridPos": { "x": 8, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 80 },
+              { "color": "green", "value": 95 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum(rate(exp_dq_attributed_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) / (sum(rate(exp_dq_attributed_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + sum(rate(exp_dq_pending_stored_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + 0.000001)",
+          "legendFormat": "% атрибуции"
+        }
+      ]
+    },
+
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Очередь ожидания экспозиции",
+      "description": "Текущий размер очереди событий, ожидающих экспозиции. Рост без роста flushed — экспозиции не приходят.",
+      "gridPos": { "x": 12, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1000 },
+              { "color": "red", "value": 10000 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "exp_attribution_pending_queue_size",
+          "legendFormat": "pending queue"
+        }
+      ]
+    },
+
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Поток входящих событий",
+      "description": "Суммарный поток входящих событий. Падение до нуля = продукт перестал слать события.",
+      "gridPos": { "x": 16, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "decimals": 2,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 0.001 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum(rate(exp_events_received_total[$__rate_interval]))",
+          "legendFormat": "events/s"
+        }
+      ]
+    },
+
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Перекос трафика (макс.)",
+      "description": "Максимальное отклонение доли варианта от среднего. >10% — проверить веса. >20% — критично.",
+      "gridPos": { "x": 20, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 10 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * (max(exp_metric_users_total{experiment_id=~\"$experiment_id\"}) - min(exp_metric_users_total{experiment_id=~\"$experiment_id\"})) / (sum(exp_metric_users_total{experiment_id=~\"$experiment_id\"}) / count(exp_metric_users_total{experiment_id=~\"$experiment_id\"}) + 0.001)",
+          "legendFormat": "макс. перекос %"
+        }
+      ]
+    },
+
+    {
+      "id": 101,
+      "type": "row",
+      "title": "❌ Отклонённые события",
+      "gridPos": { "x": 0, "y": 5, "w": 24, "h": 1 },
+      "collapsed": false
+    },
+
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Отклонения по причинам — events/s",
+      "description": "Каждый всплеск — потенциальная проблема на стороне клиента или pipeline.",
+      "gridPos": { "x": 0, "y": 6, "w": 14, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum", "max"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(reason) (rate(exp_dq_rejected_total{experiment_id=~\"$experiment_id\"}[$__rate_interval]))",
+          "legendFormat": "{{reason}}"
+        }
+      ]
+    },
+
+    {
+      "id": 11,
+      "type": "piechart",
+      "title": "Топ причин отклонений (за период)",
+      "description": "Помогает быстро понять, что именно сломано.",
+      "gridPos": { "x": 14, "y": 6, "w": 10, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "pieType": "donut",
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "table", "placement": "right", "values": ["value", "percent"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(reason) (increase(exp_dq_rejected_total{experiment_id=~\"$experiment_id\"}[$__range]))",
+          "legendFormat": "{{reason}}"
+        }
+      ]
+    },
+
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Глобальные отклонения (HTTP-валидация) — events/s",
+      "description": "Отклонения до routing по experiment_id. Помогает отловить проблемы валидации схемы.",
+      "gridPos": { "x": 0, "y": 14, "w": 12, "h": 6 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 1, "fillOpacity": 5 },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(reason) (rate(exp_events_rejected_total[$__rate_interval]))",
+          "legendFormat": "{{reason}}"
+        }
+      ]
+    },
+
+    {
+      "id": 13,
+      "type": "bargauge",
+      "title": "% Отклонений по экспериментам",
+      "description": "Сравнение здоровья нескольких экспериментов одновременно.",
+      "gridPos": { "x": 12, "y": 14, "w": 12, "h": 6 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "displayMode": "gradient",
+        "showUnfilled": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 20,
+          "min": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 2 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum by(experiment_id) (rate(exp_dq_rejected_total[$__rate_interval])) / (sum by(experiment_id) (rate(exp_dq_rejected_total[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_attributed_total[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_duplicated_total[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_pending_stored_total[$__rate_interval])) + 0.000001)",
+          "legendFormat": "{{experiment_id}}"
+        }
+      ]
+    },
+
+    {
+      "id": 102,
+      "type": "row",
+      "title": "♻️ Дубликаты",
+      "gridPos": { "x": 0, "y": 20, "w": 24, "h": 1 },
+      "collapsed": false
+    },
+
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Дубли — events/s",
+      "description": "Резкий рост дублей = повторная отправка данных клиентом (retry-шторм, двойная интеграция и т.п.).",
+      "gridPos": { "x": 0, "y": 21, "w": 14, "h": 7 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum", "max"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 1, "fillOpacity": 8 },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(experiment_id) (rate(exp_dq_duplicated_total{experiment_id=~\"$experiment_id\"}[$__rate_interval]))",
+          "legendFormat": "{{experiment_id}}"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(event_type) (rate(exp_events_duplicated_total[$__rate_interval]))",
+          "legendFormat": "global:{{event_type}}"
+        }
+      ]
+    },
+
+    {
+      "id": 21,
+      "type": "bargauge",
+      "title": "% Дублей от атрибутированных (по экспериментам)",
+      "description": "Больше — хуже.",
+      "gridPos": { "x": 14, "y": 21, "w": 10, "h": 7 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "displayMode": "gradient",
+        "showUnfilled": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 20,
+          "min": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 3 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum by(experiment_id) (rate(exp_dq_duplicated_total[$__rate_interval])) / (sum by(experiment_id) (rate(exp_dq_attributed_total[$__rate_interval])) + 0.000001)",
+          "legendFormat": "{{experiment_id}}"
+        }
+      ]
+    },
+
+    {
+      "id": 103,
+      "type": "row",
+      "title": "🔗 Атрибуция: полнота и очередь ожидания",
+      "gridPos": { "x": 0, "y": 28, "w": 24, "h": 1 },
+      "collapsed": false
+    },
+
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Потоки атрибуции — events/s (глоб.)",
+      "description": "В норме: flushed ≈ pending_stored. Если pending_stored растёт без flushed — экспозиции не приходят.",
+      "gridPos": { "x": 0, "y": 29, "w": 14, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "sum"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 1, "fillOpacity": 10 },
+          "color": { "mode": "palette-classic" }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "pending_stored" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#EAB839", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "pending_flushed" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum(rate(exp_attribution_attributed_total[$__rate_interval]))",
+          "legendFormat": "attributed (immediately)"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum(rate(exp_attribution_pending_stored_total[$__rate_interval]))",
+          "legendFormat": "pending_stored"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum(rate(exp_attribution_pending_flushed_total[$__rate_interval]))",
+          "legendFormat": "pending_flushed"
+        }
+      ]
+    },
+
+    {
+      "id": 31,
+      "type": "gauge",
+      "title": "Размер очереди ожидания (live)",
+      "description": "Хронический рост — сигнал о том, что экспозиции (показы) не приходят или теряются.",
+      "gridPos": { "x": 14, "y": 29, "w": 10, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1000 },
+              { "color": "red", "value": 10000 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "exp_attribution_pending_queue_size",
+          "legendFormat": "pending queue size"
+        }
+      ]
+    },
+
+    {
+      "id": 32,
+      "type": "bargauge",
+      "title": "Полнота атрибуции по эксперименту (%)",
+      "description": "attributed / (attributed + pending_stored). Падение ниже 80% = у эксперимента проблемы с экспозициями.",
+      "gridPos": { "x": 0, "y": 37, "w": 12, "h": 7 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "displayMode": "gradient",
+        "showUnfilled": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 80 },
+              { "color": "green", "value": 95 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum by(experiment_id) (rate(exp_dq_attributed_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) / (sum by(experiment_id) (rate(exp_dq_attributed_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_pending_stored_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + 0.000001)",
+          "legendFormat": "{{experiment_id}}"
+        }
+      ]
+    },
+
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Тренд полноты атрибуции (по времени)",
+      "description": "Ищем резкие провалы, совпадающие с деплоями или проблемами Kafka.",
+      "gridPos": { "x": 12, "y": 37, "w": 12, "h": 7 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "custom": { "lineWidth": 2 },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum by(experiment_id) (rate(exp_dq_attributed_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) / (sum by(experiment_id) (rate(exp_dq_attributed_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_pending_stored_total{experiment_id=~\"$experiment_id\"}[$__rate_interval])) + 0.000001)",
+          "legendFormat": "{{experiment_id}}"
+        }
+      ]
+    },
+
+    {
+      "id": 104,
+      "type": "row",
+      "title": "📈 Поток событий и задержка доставки",
+      "gridPos": { "x": 0, "y": 44, "w": 24, "h": 1 },
+      "collapsed": false
+    },
+
+    {
+      "id": 40,
+      "type": "timeseries",
+      "title": "Received vs Accepted — events/s",
+      "description": "Расхождение = часть событий теряется до Kafka. Полное падение received = продукт перестал слать.",
+      "gridPos": { "x": 0, "y": 45, "w": 12, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "sum"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 1, "fillOpacity": 8 },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(event_type) (rate(exp_events_received_total[$__rate_interval]))",
+          "legendFormat": "received:{{event_type}}"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(event_type) (rate(exp_events_accepted_total[$__rate_interval]))",
+          "legendFormat": "accepted:{{event_type}}"
+        }
+      ]
+    },
+
+    {
+      "id": 41,
+      "type": "timeseries",
+      "title": "Kafka Processing: ok vs error",
+      "description": "Ошибки при обработке = данные не попадают в ClickHouse.",
+      "gridPos": { "x": 12, "y": 45, "w": 12, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "sum"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 1, "fillOpacity": 8 },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(consumer_group) (rate(exp_kafka_processed_total{status=\"ok\"}[$__rate_interval]))",
+          "legendFormat": "ok:{{consumer_group}}"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "sum by(consumer_group) (rate(exp_kafka_processed_total{status=\"error\"}[$__rate_interval]))",
+          "legendFormat": "error:{{consumer_group}}"
+        }
+      ]
+    },
+
+    {
+      "id": 42,
+      "type": "timeseries",
+      "title": "Kafka Consumer Lag (messages)",
+      "description": "Большой и растущий lag = задержка обработки событий, данные актуальны с опозданием.",
+      "gridPos": { "x": 0, "y": 53, "w": 12, "h": 7 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 1 },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "exp_kafka_consumer_lag_messages",
+          "legendFormat": "{{consumer_group}} / {{topic}}"
+        }
+      ]
+    },
+
+    {
+      "id": 43,
+      "type": "timeseries",
+      "title": "ClickHouse Insert Duration (percentiles)",
+      "description": "Рост латентности = данные поступают с задержкой в аналитику.",
+      "gridPos": { "x": 12, "y": 53, "w": 12, "h": 7 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": { "lineWidth": 1 },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "histogram_quantile(0.50, sum(rate(exp_clickhouse_insert_duration_seconds_bucket[$__rate_interval])) by (le))",
+          "legendFormat": "p50"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "histogram_quantile(0.95, sum(rate(exp_clickhouse_insert_duration_seconds_bucket[$__rate_interval])) by (le))",
+          "legendFormat": "p95"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "histogram_quantile(0.99, sum(rate(exp_clickhouse_insert_duration_seconds_bucket[$__rate_interval])) by (le))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+
+    {
+      "id": 105,
+      "type": "row",
+      "title": "⚖️ Перекос трафика между вариантами",
+      "gridPos": { "x": 0, "y": 60, "w": 24, "h": 1 },
+      "collapsed": false
+    },
+
+    {
+      "id": 50,
+      "type": "bargauge",
+      "title": "Пользователи по вариантам (текущий момент)",
+      "description": "Столбики должны быть пропорциональны весам вариантов. Заметный перекос = проблема в рандомизации или routing.",
+      "gridPos": { "x": 0, "y": 61, "w": 14, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "displayMode": "gradient",
+        "showUnfilled": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "exp_metric_users_total{experiment_id=~\"$experiment_id\"}",
+          "legendFormat": "{{variant}}"
+        }
+      ]
+    },
+
+    {
+      "id": 51,
+      "type": "piechart",
+      "title": "Доля трафика по вариантам (%)",
+      "description": "Должна соответствовать весам вариантов. Отклонение >5% — предупреждение, >15% — критично.",
+      "gridPos": { "x": 14, "y": 61, "w": 10, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "pieType": "donut",
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "table", "placement": "right", "values": ["percent"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "exp_metric_users_total{experiment_id=~\"$experiment_id\"} / ignoring(variant) group_left() sum(exp_metric_users_total{experiment_id=~\"$experiment_id\"})",
+          "legendFormat": "{{variant}}"
+        }
+      ]
+    },
+
+    {
+      "id": 52,
+      "type": "timeseries",
+      "title": "Тренд пользователей по вариантам (накопленно)",
+      "description": "Линии должны расти параллельно. Расхождение указывает на момент начала перекоса.",
+      "gridPos": { "x": 0, "y": 69, "w": 24, "h": 7 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "diff"] }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 2 },
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "exp_metric_users_total{experiment_id=~\"$experiment_id\"}",
+          "legendFormat": "{{experiment_id}} / {{variant}}"
+        }
+      ]
+    },
+
+    {
+      "id": 106,
+      "type": "row",
+      "title": "📋 Детальная таблица по экспериментам",
+      "gridPos": { "x": 0, "y": 76, "w": 24, "h": 1 },
+      "collapsed": false
+    },
+
+    {
+      "id": 60,
+      "type": "table",
+      "title": "Сводная таблица качества данных по экспериментам",
+      "description": "Все активные эксперименты, отсортированные по rejected % по убыванию.",
+      "gridPos": { "x": 0, "y": 77, "w": 24, "h": 8 },
+      "datasource": { "uid": "prometheus" },
+      "options": {
+        "footer": { "show": false },
+        "showHeader": true,
+        "sortBy": [{ "desc": true, "displayName": "rejected %" }]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "custom": { "align": "center", "displayMode": "color-background-solid" }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "rejected %" },
+            "properties": [
+              { "id": "unit", "value": "percent" },
+              { "id": "decimals", "value": 2 },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 2 }, { "color": "red", "value": 5 }] } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "duplicated %" },
+            "properties": [
+              { "id": "unit", "value": "percent" },
+              { "id": "decimals", "value": 2 },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 3 }] } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "attribution %" },
+            "properties": [
+              { "id": "unit", "value": "percent" },
+              { "id": "decimals", "value": 1 },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 80 }, { "color": "green", "value": 95 }] } }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum by(experiment_id) (rate(exp_dq_rejected_total[$__rate_interval])) / (sum by(experiment_id) (rate(exp_dq_rejected_total[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_attributed_total[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_duplicated_total[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_pending_stored_total[$__rate_interval])) + 0.000001)",
+          "legendFormat": "rejected % | {{experiment_id}}",
+          "instant": true,
+          "refId": "A"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum by(experiment_id) (rate(exp_dq_duplicated_total[$__rate_interval])) / (sum by(experiment_id) (rate(exp_dq_attributed_total[$__rate_interval])) + 0.000001)",
+          "legendFormat": "duplicated % | {{experiment_id}}",
+          "instant": true,
+          "refId": "B"
+        },
+        {
+          "datasource": { "uid": "prometheus" },
+          "expr": "100 * sum by(experiment_id) (rate(exp_dq_attributed_total[$__rate_interval])) / (sum by(experiment_id) (rate(exp_dq_attributed_total[$__rate_interval])) + sum by(experiment_id) (rate(exp_dq_pending_stored_total[$__rate_interval])) + 0.000001)",
+          "legendFormat": "attribution % | {{experiment_id}}",
+          "instant": true,
+          "refId": "C"
+        }
+      ],
+      "transformations": [
+        { "id": "labelsToFields", "options": { "mode": "columns" } },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "experiment_id": "Experiment ID",
+              "Value #A": "rejected %",
+              "Value #B": "duplicated %",
+              "Value #C": "attribution %"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "id": 107,
+      "type": "row",
+      "title": "🪵 Логи ошибок",
+      "gridPos": { "x": 0, "y": 85, "w": 24, "h": 1 },
+      "collapsed": false
+    },
+
+    {
+      "id": 70,
+      "type": "logs",
+      "title": "Ошибки и предупреждения (errors & warnings)",
+      "description": "Лог-стрим ошибок, связанных с обработкой событий и атрибуцией.",
+      "gridPos": { "x": 0, "y": 86, "w": 24, "h": 8 },
+      "datasource": { "uid": "loki" },
+      "options": {
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "uid": "loki" },
+          "expr": "{service=\"app\"} | json | level=~\"error|warn\"",
+          "legendFormat": ""
+        }
+      ]
+    }
+
+  ]
+}

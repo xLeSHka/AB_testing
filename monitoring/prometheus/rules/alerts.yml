@@ -1,0 +1,160 @@
+groups:
+
+  - name: event_pipeline
+    interval: 30s
+    rules:
+
+      - alert: HighHTTPErrorRate
+        expr: |
+          sum(rate(exp_http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(exp_http_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP error rate > 5%"
+          description: "{{ $value | humanizePercentage }} of requests are returning 5xx."
+
+      - alert: KafkaPublishErrors
+        expr: rate(exp_kafka_publish_errors_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka publish errors"
+          description: "Topic {{ $labels.topic }}: {{ $value | humanize }} errors/s"
+
+      - alert: KafkaConsumerLagHigh
+        expr: exp_kafka_consumer_lag_messages > 5000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka consumer lag is high"
+          description: "Group {{ $labels.consumer_group }}, topic {{ $labels.topic }}: lag={{ $value }}"
+
+      - alert: ClickHouseInsertErrors
+        expr: rate(exp_clickhouse_insert_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ClickHouse insert errors"
+          description: "{{ $value | humanize }} insert errors/s — events may be lost."
+
+      - alert: AttributionPendingQueueHigh
+        expr: exp_attribution_pending_queue_size > 10000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Attribution pending queue is large (global)"
+          description: "{{ $value }} events awaiting exposure. Exposure events may not be arriving."
+
+  - name: experiments
+    interval: 60s
+    rules:
+
+      - alert: GuardrailTriggered
+        expr: increase(exp_guardrail_triggered_total[5m]) > 0
+        labels:
+          severity: info
+        annotations:
+          summary: "Guardrail triggered"
+          description: "Experiment {{ $labels.experiment_id }}: action={{ $labels.action }}"
+
+      - alert: AutopilotActionsHigh
+        expr: increase(exp_guardrail_autopilot_actions_total[1h]) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: "High rate of autopilot safety actions"
+          description: "{{ $value }} actions in the last hour (action={{ $labels.action }})"
+
+
+  - name: data_quality
+    interval: 60s
+    rules:
+      - alert: ExperimentHighRejectionRate
+        expr: |
+          (
+            sum by (experiment_id) (
+              increase(exp_dq_rejected_total[1h])
+            )
+          )
+          /
+          (
+            sum by (experiment_id) (
+              increase(exp_dq_rejected_total[1h])
+              + increase(exp_dq_attributed_total[1h])
+              + increase(exp_dq_pending_stored_total[1h])
+            )
+          ) > 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High event rejection rate in experiment"
+          description: >
+            Experiment (id={{ $labels.experiment_id }}):
+            rejection rate = {{ $value | humanizePercentage }}.
+            Check event validation rules and client-side event format.
+
+      - alert: ExperimentLowAttributionRate
+        expr: |
+          sum by (experiment_id) (
+            increase(exp_dq_attributed_total[1h])
+          )
+          /
+          (
+            sum by (experiment_id) (
+              increase(exp_dq_attributed_total[1h])
+              + increase(exp_dq_pending_stored_total[1h])
+            )
+          ) < 0.70
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low attribution rate in experiment"
+          description: >
+            Experiment (id={{ $labels.experiment_id }}):
+            many events are not being attributed to exposures.
+            Check exposure event delivery and Redis TTL.
+
+      - alert: ExperimentRejectionSpike
+        expr: |
+          rate(exp_dq_rejected_total[5m]) > 10
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Rejection spike in experiment"
+          description: >
+            Experiment (id={{ $labels.experiment_id }}), reason={{ $labels.reason }}:
+            {{ $value | humanize }} rejections/s.
+            Possible client-side bug or schema breaking change.
+
+  - name: ramp
+    interval: 60s
+    rules:
+
+      - alert: RampPlanStepBack
+        expr: increase(exp_ramp_step_backs_total[10m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Autopilot ramp stepped back"
+          description: >
+            Experiment {{ $labels.experiment_id }}: ramp plan stepped back
+            due to gate failure. Check metrics and DQ.
+
+      - alert: RampPlanRepeatedStepBacks
+        expr: increase(exp_ramp_step_backs_total[1h]) >= 3
+        labels:
+          severity: critical
+        annotations:
+          summary: "Autopilot ramp repeated step-backs"
+          description: >
+            Experiment {{ $labels.experiment_id }}: {{ $value }} step-backs in 1h.
+            Ramp plan is unstable — consider manual inspection or pausing.

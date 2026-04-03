@@ -1,0 +1,49 @@
+#!/bin/sh
+
+echo "🎨
+ Generating code..."
+
+if ! task sqlc; then
+    echo "❌
+ SQLC failed."
+    exit 1
+fi
+
+
+if ! task swag; then
+    echo "❌
+ Swag failed."
+    exit 1
+fi
+
+echo "🎨
+ Formatting code..."
+
+if ! task format; then
+    echo "❌
+ Formatting failed."
+    exit 1
+fi
+
+echo "🔍
+ Running linters..."
+
+if ! task lint; then
+    echo "❌
+ Linting failed. Please fix the issues before committing."
+    exit 1
+fi
+
+echo "🧪
+ Running tests..."
+
+if ! task test:all; then
+    echo "❌
+ Tests failed. Please fix the issues before committing."
+    exit 1
+fi
+
+
+echo "✅
+ Format, linters, and tests passed"
+exit 0

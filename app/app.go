@@ -1,0 +1,195 @@
+package app
+
+import (
+	"go.uber.org/fx"
+
+	"backend/internal/application/interfaces"
+	"backend/internal/application/services"
+	"backend/internal/domain/repositories"
+	"backend/internal/infra/autoramp"
+	"backend/internal/infra/clickhouse"
+	"backend/internal/infra/guardrail"
+	"backend/internal/infra/health"
+	"backend/internal/infra/kafka"
+	"backend/internal/infra/postgres"
+	"backend/internal/infra/redis"
+	"backend/internal/infra/server"
+	"backend/internal/infra/validate"
+	"backend/internal/transport/api/handlers/approval"
+	"backend/internal/transport/api/handlers/auth"
+	"backend/internal/transport/api/handlers/event"
+	"backend/internal/transport/api/handlers/experiment"
+	"backend/internal/transport/api/handlers/feature"
+	guardrail2 "backend/internal/transport/api/handlers/guardrail"
+	"backend/internal/transport/api/handlers/learning"
+	"backend/internal/transport/api/handlers/metric"
+	"backend/internal/transport/api/handlers/notification"
+	"backend/internal/transport/api/handlers/rampplan"
+	"backend/internal/transport/api/handlers/report"
+	"backend/internal/transport/api/handlers/user"
+	"backend/internal/transport/api/middlewares"
+	"backend/pkg/hasher"
+)
+
+var ControlRepositories = fx.Module("repositories",
+	fx.Provide(
+		fx.Annotate(
+			postgres.NewUserRepository,
+			fx.As(new(repositories.UserRepository)),
+		),
+		fx.Annotate(
+			clickhouse.NewClickHouseRepository,
+			fx.As(new(repositories.ClickhouseRepository)),
+		),
+		fx.Annotate(
+			postgres.NewFeatureRepository,
+			fx.As(new(repositories.FeatureRepository)),
+		),
+		fx.Annotate(
+			postgres.NewExperimentRepository,
+			fx.As(new(repositories.ExperimentRepository)),
+		),
+		fx.Annotate(
+			postgres.NewApprovalGroupRepository,
+			fx.As(new(repositories.ApprovalGroupRepository)),
+		),
+		fx.Annotate(
+			redis.New,
+			fx.As(new(repositories.CacheRepository)),
+		),
+		fx.Annotate(
+			redis.NewAttributionRepository,
+			fx.As(new(repositories.AttributionRepository)),
+		),
+		fx.Annotate(
+			redis.NewDeduplicate,
+			fx.As(new(repositories.DeduplicateRepository)),
+		),
+		fx.Annotate(
+			postgres.NewEventRepository,
+			fx.As(new(repositories.EventRepository)),
+		),
+		fx.Annotate(
+			postgres.NewGuardrailRepository,
+			fx.As(new(repositories.GuardrailRepository)),
+		),
+		fx.Annotate(
+			postgres.NewLearningRepository,
+			fx.As(new(repositories.LearningRepository)),
+		),
+		fx.Annotate(
+			postgres.NewMetricRepository,
+			fx.As(new(repositories.MetricRepository)),
+		),
+		fx.Annotate(
+			postgres.NewNotificationRepository,
+			fx.As(new(repositories.NotificationRepository)),
+		),
+		fx.Annotate(
+			postgres.NewRampPlanRepository,
+			fx.As(new(repositories.RampPlanRepository)),
+		),
+	),
+)
+
+var ControlServices = fx.Module("services",
+	fx.Provide(
+		fx.Annotate(
+			services.NewUserService,
+			fx.As(new(interfaces.UserService)),
+		),
+		fx.Annotate(
+			services.NewFeatureService,
+			fx.As(new(interfaces.FeatureService)),
+		),
+		fx.Annotate(
+			services.NewExperimentService,
+			fx.As(new(interfaces.ExperimentService)),
+		),
+		fx.Annotate(
+			services.NewApprovalGroupService,
+			fx.As(new(interfaces.ApprovalGroupService)),
+		),
+		fx.Annotate(
+			services.NewAuthService,
+			fx.As(new(interfaces.AuthService)),
+		),
+		fx.Annotate(
+			services.NewEventService,
+			fx.As(new(interfaces.EventService)),
+		),
+		fx.Annotate(
+			services.NewGuardrailService,
+			fx.As(new(interfaces.GuardrailService)),
+		),
+		fx.Annotate(
+			services.NewLearningService,
+			fx.As(new(interfaces.LearningService)),
+		),
+		fx.Annotate(
+			services.NewMetricService,
+			fx.As(new(interfaces.MetricService)),
+		),
+		fx.Annotate(
+			services.NewNotificationService,
+			fx.As(new(interfaces.NotificationService)),
+		),
+		fx.Annotate(
+			services.NewDQService,
+			fx.As(new(interfaces.DataQualityService)),
+		),
+		fx.Annotate(
+			services.NewRampService,
+			fx.As(new(interfaces.RampService)),
+		),
+		fx.Annotate(
+			services.NewReportService,
+			fx.As(new(interfaces.ReportService)),
+		),
+	),
+)
+
+var ControlTransport = fx.Module("transport",
+	fx.Invoke(
+		auth.NewRouter,
+		user.NewRouter,
+		feature.NewRouter,
+		experiment.NewRouter,
+		approval.NewRouter,
+		learning.NewRouter,
+		metric.NewRouter,
+		notification.NewRouter,
+		event.NewRouter,
+		rampplan.NewRouter,
+		guardrail2.NewRouter,
+		report.NewRouter,
+	),
+)
+
+var ControlApp = fx.Options(
+	fx.Provide(
+
+		autoramp.NewRampWorker,
+		guardrail.NewGuardrailWorker,
+		kafka.NewEventPublisher,
+		kafka.NewEventProcessor,
+		kafka.NewClickhouseWriter,
+		validate.NewValidate,
+		validate.NewConform,
+		server.NewEcho,
+		middlewares.NewLogger,
+		clickhouse.New,
+		health.NewChecker,
+		postgres.NewPostgresConnection,
+		redis.NewRDB,
+		redis.New,
+		hasher.NewHasher,
+	),
+	ControlRepositories,
+	ControlServices,
+	ControlTransport,
+	fx.Invoke(
+		func(*autoramp.RampWorker) {},
+		func(*guardrail.GuardrailWorker) {},
+	),
+)

@@ -1,0 +1,42 @@
+package main
+
+import (
+	"log"
+
+	"go.uber.org/fx"
+	"go.uber.org/fx/fxevent"
+	"go.uber.org/zap"
+
+	"backend/app"
+	"backend/internal/infra/config"
+	"backend/internal/infra/logger"
+)
+
+func main() {
+	cfg, err := config.NewConfig()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	logger, err := logger.NewLogger(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	logger.Infof("config loaded, debug: %v", cfg.Debug)
+
+	fx.New(
+		fx.WithLogger(func(log *zap.Logger) fxevent.Logger {
+			defer func(Zap *zap.Logger) {
+				err := Zap.Sync()
+				if err != nil {
+					println(err)
+				}
+			}(logger.Zap)
+
+			return &fxevent.ZapLogger{Logger: logger.Zap}
+		}),
+		fx.Supply(logger.Zap, logger, cfg),
+		app.DecideApp,
+	).Run()
+}

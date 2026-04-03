@@ -1,0 +1,4984 @@
+definitions:
+  entities.DomainError:
+    properties:
+      err: {}
+      message:
+        type: string
+    type: object
+  entities.Status:
+    enum:
+    - draft
+    - in_review
+    - approved
+    - running
+    - paused
+    - completed
+    - archived
+    - rejected
+    type: string
+    x-enum-varnames:
+    - StatusDraft
+    - StatusInReview
+    - StatusApproved
+    - StatusRunning
+    - StatusPaused
+    - StatusCompleted
+    - StatusArchived
+    - StatusRejected
+  request.AcceptBatchEventRequest:
+    properties:
+      events:
+        items:
+          $ref: '#/definitions/request.AcceptEventRequest'
+        type: array
+    type: object
+  request.AcceptEventRequest:
+    properties:
+      decide_id:
+        type: string
+      event_type:
+        type: string
+      properties:
+        additionalProperties:
+          type: string
+        type: object
+      timestamp:
+        type: string
+    required:
+    - decide_id
+    - event_type
+    - timestamp
+    type: object
+  request.AddApproversToGroupRequest:
+    properties:
+      approvers:
+        items:
+          type: string
+        minItems: 1
+        type: array
+    required:
+    - approvers
+    type: object
+  request.AddTargetingFieldsRequest:
+    properties:
+      fields:
+        items:
+          $ref: '#/definitions/request.TargetingField'
+        minItems: 1
+        type: array
+    required:
+    - fields
+    type: object
+  request.CreateApprovalGroupRequest:
+    properties:
+      approval_threshold:
+        minimum: 1
+        type: integer
+      approvers:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      experimenter_id:
+        type: string
+    required:
+    - approval_threshold
+    - experimenter_id
+    type: object
+  request.CreateDecisionRequest:
+    properties:
+      comment:
+        minLength: 5
+        type: string
+      decision:
+        type: string
+    required:
+    - comment
+    - decision
+    type: object
+  request.CreateEventTypeRequest:
+    properties:
+      description:
+        minLength: 5
+        type: string
+      key:
+        maxLength: 255
+        minLength: 5
+        type: string
+      name:
+        maxLength: 255
+        minLength: 5
+        type: string
+      required_properties:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      requires_exposure:
+        type: boolean
+      validation_rules:
+        additionalProperties:
+          type: string
+        type: object
+    required:
+    - description
+    - key
+    - name
+    - required_properties
+    - requires_exposure
+    - validation_rules
+    type: object
+  request.CreateExperimentRequest:
+    properties:
+      audience_percent:
+        maximum: 1
+        type: number
+      description:
+        maxLength: 500
+        type: string
+      flag_key:
+        maxLength: 256
+        type: string
+      layer:
+        maxLength: 256
+        type: string
+      layer_alloc_percent:
+        maximum: 1
+        type: number
+      name:
+        maxLength: 256
+        type: string
+      salt:
+        maxLength: 256
+        type: string
+      targeting:
+        maxLength: 1000
+        type: string
+      variants:
+        items:
+          $ref: '#/definitions/request.Variant'
+        minItems: 1
+        type: array
+    required:
+    - audience_percent
+    - flag_key
+    - name
+    - variants
+    type: object
+  request.CreateFeatureRequest:
+    properties:
+      default_value: {}
+      description:
+        maxLength: 500
+        type: string
+      key:
+        maxLength: 256
+        type: string
+      value_type:
+        minLength: 1
+        type: string
+    required:
+    - default_value
+    - key
+    - value_type
+    type: object
+  request.CreateGuardrailRequest:
+    properties:
+      action:
+        type: string
+      direction:
+        type: string
+      enabled:
+        type: boolean
+      metric_id:
+        type: string
+      threshold:
+        type: number
+      window_seconds:
+        type: integer
+    required:
+    - action
+    - direction
+    - metric_id
+    - threshold
+    - window_seconds
+    type: object
+  request.CreateLearningRequest:
+    properties:
+      action:
+        type: string
+      hypothesis:
+        maxLength: 255
+        minLength: 1
+        type: string
+      insights:
+        maxLength: 255
+        minLength: 1
+        type: string
+      metric_id:
+        type: string
+      outcome:
+        maxLength: 255
+        minLength: 1
+        type: string
+      reason:
+        maxLength: 255
+        minLength: 1
+        type: string
+      result:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - action
+    - hypothesis
+    - insights
+    - metric_id
+    - outcome
+    - reason
+    - result
+    type: object
+  request.CreateMetricRequest:
+    properties:
+      denominator_event:
+        maxLength: 255
+        minLength: 5
+        type: string
+      metric_type:
+        type: string
+      name:
+        maxLength: 255
+        minLength: 5
+        type: string
+      numerator_event:
+        maxLength: 255
+        minLength: 5
+        type: string
+      percentile:
+        maximum: 1
+        type: number
+      requires_attribution:
+        type: boolean
+      value_property:
+        maxLength: 255
+        minLength: 5
+        type: string
+    required:
+    - metric_type
+    - name
+    - requires_attribution
+    type: object
+  request.CreateNotificationRequest:
+    properties:
+      channels:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      description:
+        maxLength: 500
+        type: string
+      enabled:
+        type: boolean
+      events:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      filters:
+        $ref: '#/definitions/request.NotificationFilters'
+      name:
+        maxLength: 255
+        minLength: 2
+        type: string
+      priority:
+        maximum: 10
+        minimum: 1
+        type: integer
+      rate_limit:
+        $ref: '#/definitions/request.RateLimit'
+      recipients:
+        items:
+          $ref: '#/definitions/request.Recipient'
+        minItems: 1
+        type: array
+    required:
+    - channels
+    - enabled
+    - events
+    - filters
+    - name
+    - priority
+    - rate_limit
+    - recipients
+    type: object
+  request.CreateRampPlanRequest:
+    properties:
+      data_reqs:
+        $ref: '#/definitions/response.RampDataRequirements'
+      enabled:
+        type: boolean
+      metric_id:
+        type: string
+      safety_actions:
+        $ref: '#/definitions/response.RampSafetyAction'
+      stages:
+        items:
+          $ref: '#/definitions/response.RampStage'
+        minItems: 1
+        type: array
+    required:
+    - data_reqs
+    - enabled
+    - metric_id
+    - safety_actions
+    - stages
+    type: object
+  request.CreateUserRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      full_name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      password:
+        maxLength: 72
+        minLength: 8
+        type: string
+      role:
+        type: string
+    required:
+    - email
+    - full_name
+    - password
+    - role
+    type: object
+  request.GetListNotificationsRequest:
+    type: object
+  request.GetRuntimeDecideRequest:
+    properties:
+      fields:
+        items:
+          $ref: '#/definitions/request.UserAttributes'
+        type: array
+      flags:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      subject_id:
+        minLength: 1
+        type: string
+    required:
+    - flags
+    - subject_id
+    type: object
+  request.LoginRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      password:
+        maxLength: 72
+        minLength: 8
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  request.NotificationFilters:
+    properties:
+      environment:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      experiment_ids:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      metrics:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      severity:
+        items:
+          type: string
+        minItems: 1
+        type: array
+    type: object
+  request.RateLimit:
+    properties:
+      max_notifications:
+        minimum: 1
+        type: integer
+      window_seconds:
+        minimum: 1
+        type: integer
+    required:
+    - max_notifications
+    - window_seconds
+    type: object
+  request.Recipient:
+    properties:
+      identifier:
+        type: string
+      type:
+        type: string
+    required:
+    - identifier
+    - type
+    type: object
+  request.RemoveApprovesFromGroupRequest:
+    properties:
+      approvers:
+        items:
+          type: string
+        minItems: 1
+        type: array
+    required:
+    - approvers
+    type: object
+  request.RemoveTargetingFieldsRequest:
+    properties:
+      fields:
+        items:
+          type: string
+        minItems: 1
+        type: array
+    required:
+    - fields
+    type: object
+  request.TargetingField:
+    properties:
+      field:
+        type: string
+      value_type:
+        type: string
+    type: object
+  request.UpdateApprovalGroupRequest:
+    properties:
+      approval_threshold:
+        minimum: 1
+        type: integer
+    required:
+    - approval_threshold
+    type: object
+  request.UpdateEventTypeRequest:
+    properties:
+      description:
+        minLength: 5
+        type: string
+      name:
+        minLength: 5
+        type: string
+      required_properties:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      requires_exposure:
+        type: boolean
+      validation_rules:
+        additionalProperties:
+          type: string
+        type: object
+    required:
+    - description
+    - name
+    - required_properties
+    - requires_exposure
+    - validation_rules
+    type: object
+  request.UpdateExperimentRequest:
+    properties:
+      audience_percent:
+        maximum: 1
+        type: number
+      description:
+        maxLength: 500
+        type: string
+      layer:
+        maxLength: 256
+        type: string
+      layer_alloc_percent:
+        maximum: 1
+        type: number
+      name:
+        maxLength: 256
+        type: string
+      targeting:
+        maxLength: 1000
+        type: string
+      variants:
+        items:
+          $ref: '#/definitions/request.Variant'
+        minItems: 1
+        type: array
+    type: object
+  request.UpdateExperimentSaltRequest:
+    properties:
+      salt:
+        maxLength: 256
+        type: string
+    required:
+    - salt
+    type: object
+  request.UpdateExperimentStatusRequest:
+    properties:
+      status:
+        type: string
+    required:
+    - status
+    type: object
+  request.UpdateFeatureRequest:
+    properties:
+      default_value: {}
+    required:
+    - default_value
+    type: object
+  request.UpdateGuardrailRequest:
+    properties:
+      action:
+        type: string
+      direction:
+        type: string
+      enabled:
+        type: boolean
+      metric_id:
+        type: string
+      threshold:
+        type: number
+      window_seconds:
+        type: integer
+    required:
+    - action
+    - direction
+    - metric_id
+    - threshold
+    - window_seconds
+    type: object
+  request.UpdateLearningRequest:
+    properties:
+      action:
+        type: string
+      hypothesis:
+        maxLength: 255
+        minLength: 1
+        type: string
+      insights:
+        maxLength: 255
+        minLength: 1
+        type: string
+      metric_id:
+        type: string
+      outcome:
+        maxLength: 255
+        minLength: 1
+        type: string
+      reason:
+        maxLength: 255
+        minLength: 1
+        type: string
+      result:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - action
+    - hypothesis
+    - insights
+    - metric_id
+    - outcome
+    - reason
+    - result
+    type: object
+  request.UpdateMeRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      full_name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      password:
+        maxLength: 72
+        minLength: 8
+        type: string
+      role:
+        type: string
+    type: object
+  request.UpdateMetricRequest:
+    properties:
+      denominator_event:
+        maxLength: 255
+        minLength: 5
+        type: string
+      metric_type:
+        type: string
+      name:
+        maxLength: 255
+        minLength: 5
+        type: string
+      numerator_event:
+        maxLength: 255
+        minLength: 5
+        type: string
+      percentile:
+        maximum: 1
+        type: number
+      requires_attribution:
+        type: boolean
+      value_property:
+        maxLength: 255
+        minLength: 5
+        type: string
+    required:
+    - metric_type
+    - name
+    - requires_attribution
+    type: object
+  request.UpdateNotificationRequest:
+    properties:
+      channels:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      description:
+        maxLength: 500
+        type: string
+      enabled:
+        type: boolean
+      events:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      filters:
+        $ref: '#/definitions/request.NotificationFilters'
+      name:
+        maxLength: 255
+        minLength: 2
+        type: string
+      priority:
+        maximum: 10
+        minimum: 1
+        type: integer
+      rate_limit:
+        $ref: '#/definitions/request.RateLimit'
+      recipients:
+        items:
+          $ref: '#/definitions/request.Recipient'
+        minItems: 1
+        type: array
+    type: object
+  request.UpdateRampPlanRequest:
+    properties:
+      data_reqs:
+        $ref: '#/definitions/response.RampDataRequirements'
+      enabled:
+        type: boolean
+      metric_id:
+        type: string
+      safety_actions:
+        $ref: '#/definitions/response.RampSafetyAction'
+      stages:
+        items:
+          $ref: '#/definitions/response.RampStage'
+        minItems: 1
+        type: array
+    required:
+    - data_reqs
+    - enabled
+    - metric_id
+    - safety_actions
+    - stages
+    type: object
+  request.UpdateRampStatus:
+    properties:
+      enabled:
+        type: boolean
+      status:
+        type: string
+    required:
+    - enabled
+    - status
+    type: object
+  request.UpdateUserRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      full_name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      password:
+        maxLength: 72
+        minLength: 8
+        type: string
+      role:
+        type: string
+    type: object
+  request.UpdateUserRoleRequest:
+    properties:
+      role:
+        type: string
+    required:
+    - role
+    type: object
+  request.UserAttributes:
+    properties:
+      field:
+        type: string
+      value: {}
+    required:
+    - field
+    - value
+    type: object
+  request.Variant:
+    properties:
+      is_control:
+        type: boolean
+      name:
+        maxLength: 256
+        type: string
+      value: {}
+      weight:
+        type: number
+    required:
+    - is_control
+    - name
+    - value
+    - weight
+    type: object
+  response.ApprovalGroupResponse:
+    properties:
+      approval_threshold:
+        type: integer
+      approvers:
+        items:
+          type: string
+        type: array
+      created_at:
+        type: string
+      experimenter_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  response.DataQualityMetrics:
+    properties:
+      accepted_events:
+        type: integer
+      attribution_rate:
+        type: number
+      duplicate_events:
+        type: integer
+      expected_distribution:
+        additionalProperties:
+          format: float64
+          type: number
+        type: object
+      experiment_id:
+        type: string
+      pending_attribution:
+        type: integer
+      rejected_events:
+        type: integer
+      rejection_reasons:
+        additionalProperties:
+          format: int64
+          type: integer
+        type: object
+      srm_chi_square:
+        type: number
+      srm_p_value:
+        type: number
+      time_window:
+        $ref: '#/definitions/response.TimeWindow'
+      total_events:
+        type: integer
+      traffic_distribution:
+        additionalProperties:
+          format: float64
+          type: number
+        type: object
+    type: object
+  response.DecisionResponse:
+    properties:
+      approver_id:
+        type: string
+      comment:
+        type: string
+      created_at:
+        type: string
+      decision:
+        $ref: '#/definitions/entities.Status'
+      experiment_id:
+        type: string
+      version:
+        type: integer
+    type: object
+  response.EventTypeResponse:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      is_archived:
+        type: boolean
+      key:
+        type: string
+      name:
+        type: string
+      required_properties:
+        items:
+          type: string
+        type: array
+      requires_exposure:
+        type: boolean
+      updated_at:
+        type: string
+      validation_rules:
+        additionalProperties:
+          type: string
+        type: object
+    type: object
+  response.ExperimentResponse:
+    properties:
+      audience_percent:
+        type: number
+      created_at:
+        type: string
+      description:
+        type: string
+      flag_key:
+        type: string
+      id:
+        type: string
+      layer:
+        type: string
+      name:
+        type: string
+      owner_id:
+        type: string
+      salt:
+        type: string
+      status:
+        type: string
+      targeting:
+        type: string
+      updated_at:
+        type: string
+      variants:
+        items:
+          $ref: '#/definitions/response.Variant'
+        type: array
+      version:
+        type: integer
+    type: object
+  response.ExperimentVersionResponse:
+    properties:
+      change_reason:
+        type: string
+      changed_at:
+        type: string
+      changed_by:
+        type: string
+      config_snapshot: {}
+      experiment_id:
+        type: string
+      id:
+        type: string
+      status:
+        type: string
+      version:
+        type: integer
+    type: object
+  response.FeatureResponse:
+    properties:
+      created_at:
+        type: string
+      default_value: {}
+      description:
+        type: string
+      id:
+        type: string
+      key:
+        type: string
+      updated_at:
+        type: string
+      value_type:
+        type: string
+    type: object
+  response.GetAllDecisionsResponse:
+    properties:
+      decisions:
+        items:
+          $ref: '#/definitions/response.DecisionResponse'
+        type: array
+    type: object
+  response.GetTargetingFieldsResponse:
+    properties:
+      fields:
+        items:
+          $ref: '#/definitions/response.TargetingField'
+        type: array
+    type: object
+  response.GrafanaMetricRow:
+    properties:
+      events:
+        type: integer
+      metric_id:
+        type: string
+      metric_name:
+        type: string
+      metric_type:
+        type: string
+      users:
+        type: integer
+      value:
+        type: number
+      variant:
+        type: string
+    type: object
+  response.GrafanaTimeRow:
+    properties:
+      metric_name:
+        type: string
+      time:
+        type: string
+      value:
+        type: number
+      variant:
+        type: string
+    type: object
+  response.GuardrailIncidentResponse:
+    properties:
+      action:
+        type: string
+      direction:
+        type: string
+      experiment_id:
+        type: string
+      guardrail_id:
+        type: string
+      id:
+        type: string
+      metric_id:
+        type: string
+      metric_value:
+        type: number
+      threshold:
+        type: number
+      triggered_at:
+        type: string
+      variant_name:
+        type: string
+      window_seconds:
+        type: integer
+    type: object
+  response.GuardrailResponse:
+    properties:
+      action:
+        type: string
+      created_at:
+        type: string
+      direction:
+        type: string
+      enabled:
+        type: boolean
+      experiment_id:
+        type: string
+      id:
+        type: string
+      metric_id:
+        type: string
+      threshold:
+        type: number
+      updated_at:
+        type: string
+      window_seconds:
+        type: integer
+    type: object
+  response.InsightAlert:
+    properties:
+      detected_at:
+        type: string
+      message:
+        type: string
+      severity:
+        type: string
+      threshold:
+        type: number
+      type:
+        type: string
+      value:
+        type: number
+      variant:
+        type: string
+    type: object
+  response.InsightReportResponse:
+    properties:
+      alerts:
+        items:
+          $ref: '#/definitions/response.InsightAlert'
+        type: array
+      data_quality:
+        $ref: '#/definitions/response.DataQualityMetrics'
+      experiment_id:
+        type: string
+      generated_at:
+        type: string
+      time_window:
+        $ref: '#/definitions/response.TimeWindow'
+      variant_reports:
+        additionalProperties:
+          $ref: '#/definitions/response.VariantReport'
+        type: object
+    type: object
+  response.LearningResponse:
+    properties:
+      action:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      experiment_id:
+        type: string
+      flag_key:
+        type: string
+      guardrails_used:
+        items:
+          type: string
+        type: array
+      hypothesis:
+        type: string
+      insights:
+        type: string
+      layer_id:
+        type: string
+      metric_id:
+        type: string
+      metric_types:
+        items:
+          type: string
+        type: array
+      outcome:
+        type: string
+      reason:
+        type: string
+      result:
+        type: string
+      target:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  response.LearningVersionResponse:
+    properties:
+      change_reason:
+        type: string
+      changed_by:
+        type: string
+      created_at:
+        type: string
+      experiment_id:
+        type: string
+      id:
+        type: string
+      snapshot: {}
+    type: object
+  response.ListEventTypeResponse:
+    properties:
+      events:
+        items:
+          $ref: '#/definitions/response.EventTypeResponse'
+        type: array
+    type: object
+  response.ListExperimentResponse:
+    properties:
+      experiments:
+        items:
+          $ref: '#/definitions/response.ExperimentResponse'
+        type: array
+      total:
+        type: integer
+    type: object
+  response.ListExperimentVersionsRequest:
+    properties:
+      versions:
+        items:
+          $ref: '#/definitions/response.ExperimentVersionResponse'
+        type: array
+    type: object
+  response.ListFeatureResponse:
+    properties:
+      features:
+        items:
+          $ref: '#/definitions/response.FeatureResponse'
+        type: array
+      total:
+        type: integer
+    type: object
+  response.ListGuardrailIncidentsResponse:
+    properties:
+      incidents:
+        items:
+          $ref: '#/definitions/response.GuardrailIncidentResponse'
+        type: array
+      total:
+        format: int64
+        type: integer
+    type: object
+  response.ListGuardrailsResponse:
+    properties:
+      guardrails:
+        items:
+          $ref: '#/definitions/response.GuardrailResponse'
+        type: array
+    type: object
+  response.ListLearningResponse:
+    properties:
+      learnings:
+        items:
+          $ref: '#/definitions/response.LearningResponse'
+        type: array
+    type: object
+  response.ListLearningVersionsResponse:
+    properties:
+      total:
+        type: integer
+      versions:
+        items:
+          $ref: '#/definitions/response.LearningVersionResponse'
+        type: array
+    type: object
+  response.ListMetricsResponse:
+    properties:
+      metrics:
+        items:
+          $ref: '#/definitions/response.MetricResponse'
+        type: array
+    type: object
+  response.ListNotificationsResponse:
+    properties:
+      notifications:
+        items:
+          $ref: '#/definitions/response.NotificationResponse'
+        type: array
+    type: object
+  response.ListRampPlanDecisions:
+    properties:
+      decisions:
+        items:
+          $ref: '#/definitions/response.RampPlanDecisionResponse'
+        type: array
+    type: object
+  response.ListUserResponse:
+    properties:
+      total:
+        type: integer
+      users:
+        items:
+          $ref: '#/definitions/response.UserResponse'
+        type: array
+    type: object
+  response.MetricResponse:
+    properties:
+      created_at:
+        type: string
+      denominator_event:
+        type: string
+      experiment_id:
+        type: string
+      id:
+        type: string
+      metric_type:
+        type: string
+      name:
+        type: string
+      numerator_event:
+        type: string
+      percentile:
+        type: number
+      requires_attribution:
+        type: boolean
+      updated_at:
+        type: string
+      value_property:
+        type: string
+    type: object
+  response.NotificationFilters:
+    properties:
+      environment:
+        items:
+          type: string
+        type: array
+      experiment_ids:
+        items:
+          type: string
+        type: array
+      metrics:
+        items:
+          type: string
+        type: array
+      severity:
+        items:
+          type: string
+        type: array
+    type: object
+  response.NotificationResponse:
+    properties:
+      channels:
+        items:
+          type: string
+        type: array
+      created_at:
+        type: string
+      description:
+        type: string
+      enabled:
+        type: boolean
+      events:
+        items:
+          type: string
+        type: array
+      filters:
+        $ref: '#/definitions/response.NotificationFilters'
+      id:
+        type: string
+      name:
+        type: string
+      priority:
+        type: integer
+      rate_limit:
+        $ref: '#/definitions/response.RateLimit'
+      recipients:
+        items:
+          $ref: '#/definitions/response.Recipient'
+        type: array
+      updated_at:
+        type: string
+      userId:
+        type: string
+    type: object
+  response.RampDataRequirements:
+    properties:
+      min_exposures_per_variant:
+        minimum: 1
+        type: integer
+      min_exposures_total:
+        minimum: 1
+        type: integer
+      min_seconds_on_stage:
+        minimum: 1
+        type: integer
+    required:
+    - min_exposures_per_variant
+    - min_exposures_total
+    - min_seconds_on_stage
+    type: object
+  response.RampPlanDecisionResponse:
+    properties:
+      action:
+        type: string
+      decided_at:
+        type: string
+      decided_by:
+        type: string
+      experiment_id:
+        type: string
+      id:
+        type: string
+      manual_operator:
+        type: string
+      metric_id:
+        type: string
+      metric_value:
+        type: number
+      reason:
+        type: string
+      stage_from:
+        type: integer
+      stage_to:
+        type: integer
+    type: object
+  response.RampPlanResponse:
+    properties:
+      created_at:
+        type: string
+      current_stage:
+        type: integer
+      data_reqs:
+        $ref: '#/definitions/response.RampDataRequirements'
+      enabled:
+        type: boolean
+      experiment_id:
+        type: string
+      metric_id:
+        type: string
+      safety_actions:
+        $ref: '#/definitions/response.RampSafetyAction'
+      stage_started_at:
+        type: string
+      stages:
+        items:
+          $ref: '#/definitions/response.RampStage'
+        type: array
+      status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  response.RampSafetyAction:
+    properties:
+      on_dq_fail:
+        type: string
+      on_gate_fail:
+        type: string
+      on_guardrail_fail:
+        type: string
+    required:
+    - on_dq_fail
+    - on_gate_fail
+    - on_guardrail_fail
+    type: object
+  response.RampStage:
+    properties:
+      gates:
+        items:
+          type: number
+        type: array
+      min_exposures:
+        minimum: 1
+        type: integer
+      min_seconds:
+        minimum: 1
+        type: integer
+      traffic_percent:
+        type: number
+    required:
+    - gates
+    - min_exposures
+    - min_seconds
+    - traffic_percent
+    type: object
+  response.RateLimit:
+    properties:
+      max_notifications:
+        type: integer
+      window_seconds:
+        type: integer
+    type: object
+  response.Recipient:
+    properties:
+      identifier:
+        type: string
+      type:
+        type: string
+    type: object
+  response.ReportResponse:
+    properties:
+      experiment_id:
+        type: string
+      metrics:
+        items:
+          $ref: '#/definitions/response.GrafanaMetricRow'
+        type: array
+      timeseries:
+        items:
+          $ref: '#/definitions/response.GrafanaTimeRow'
+        type: array
+      window:
+        $ref: '#/definitions/response.TimeWindow'
+    type: object
+  response.RuntimeDecideResponse:
+    properties:
+      decide_id:
+        type: string
+      experimenter_id:
+        type: string
+      value: {}
+      variant:
+        type: string
+    type: object
+  response.SegmentReportResponse:
+    properties:
+      metric_id:
+        type: string
+      metric_name:
+        type: string
+      metric_type:
+        type: string
+      segment_property:
+        type: string
+      segment_value:
+        type: string
+      value:
+        type: number
+      variant:
+        type: string
+    type: object
+  response.SegmentedReportResponse:
+    properties:
+      result:
+        items:
+          $ref: '#/definitions/response.SegmentReportResponse'
+        type: array
+    type: object
+  response.TargetingField:
+    properties:
+      field:
+        type: string
+      value_type:
+        type: string
+    type: object
+  response.TimeWindow:
+    properties:
+      end:
+        type: string
+      start:
+        type: string
+    type: object
+  response.TokenResponse:
+    properties:
+      token:
+        type: string
+    type: object
+  response.UserResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      role:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  response.Variant:
+    properties:
+      id:
+        type: string
+      is_control:
+        type: boolean
+      name:
+        type: string
+      value: {}
+      weight:
+        type: number
+    type: object
+  response.VariantReport:
+    properties:
+      events:
+        type: integer
+      metrics:
+        additionalProperties:
+          format: float64
+          type: number
+        type: object
+      users:
+        type: integer
+      variant_name:
+        type: string
+    type: object
+info:
+  contact: {}
+  title: Backend API
+  version: "1.0"
+paths:
+  /api/v1/approval-group:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateApprovalGroupRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.ApprovalGroupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Создание группы
+      tags:
+      - approval-group
+  /api/v1/approval-group/{id}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: approval group id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ApprovalGroupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение апрув группы по айди экспериментатора
+      tags:
+      - approval-group
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: approval group id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateApprovalGroupRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ApprovalGroupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Поменять апрув группу по айди экспериментатора
+      tags:
+      - approval-group
+  /api/v1/approval-group/{id}/members:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: approval group id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.RemoveApprovesFromGroupRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ApprovalGroupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Удалить участиков для апрув группы
+      tags:
+      - approval-group
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: approval group id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.AddApproversToGroupRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ApprovalGroupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Добавить участиков для апрув группы
+      tags:
+      - approval-group
+  /api/v1/approval-group/decisions:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID эксперимента
+        in: query
+        name: experimentId
+        type: string
+      - description: ID аппрувера
+        in: query
+        name: approverId
+        type: string
+      - description: ID создателя (экспериментатора)
+        in: query
+        name: experimenterId
+        type: string
+      - description: Версия эксперимента (>=1)
+        in: query
+        name: version
+        type: integer
+      - description: Тип решения(approved/draft/rejected)
+        in: query
+        name: decision
+        type: string
+      - default: 0
+        description: Номер страницы
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.GetAllDecisionsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение решений
+      tags:
+      - approval-group
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Вход
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.TokenResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      summary: Авторизация
+      tags:
+      - auth
+  /api/v1/events:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - default: false
+        description: архивирован ли имент
+        in: query
+        name: isArchived
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListEventTypeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить все типы ивентов
+      tags:
+      - event
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateEventTypeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.EventTypeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: создать тип ивента
+      tags:
+      - event
+  /api/v1/events/{key}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event type key
+        in: path
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: заархивировать ивент по ключу
+      tags:
+      - event
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event type key
+        in: path
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.EventTypeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить ивент по ключу
+      tags:
+      - event
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event type key
+        in: path
+        name: key
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateEventTypeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.EventTypeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: обновить тип ивента по ключу
+      tags:
+      - event
+  /api/v1/events/process:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.AcceptEventRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.DecisionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Принять  ивент
+      tags:
+      - event
+  /api/v1/events/process/batch:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.AcceptBatchEventRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.DecisionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Принять батч ивентов
+      tags:
+      - event
+  /api/v1/experiments:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - default: 0
+        description: Номер страницы
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        name: size
+        type: integer
+      - description: статус эксперимента
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListExperimentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение экпериментов
+      tags:
+      - experiments
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateExperimentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.ExperimentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Создание эксперимента
+      tags:
+      - experiments
+  /api/v1/experiments/{id}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ExperimentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение эксперимента  по айди
+      tags:
+      - experiments
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateExperimentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ExperimentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Апдейт эксперимента  по айди
+      tags:
+      - experiments
+  /api/v1/experiments/{id}/guardrails:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: enabled or not
+        in: query
+        name: enabled
+        required: true
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListGuardrailsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить все гвардрейлы эксперимента
+      tags:
+      - guardrail
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateGuardrailRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.GuardrailResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: создать гвардрейл
+      tags:
+      - guardrail
+  /api/v1/experiments/{id}/guardrails/{guardrailId}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Guardrail id
+        in: path
+        name: guardrailId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.GuardrailResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить гвардрейл по ключу
+      tags:
+      - guardrail
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Guardrail id
+        in: path
+        name: guardrailId
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateGuardrailRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.GuardrailResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: обновить гвардрейл по айди
+      tags:
+      - guardrail
+  /api/v1/experiments/{id}/guardrails/{guardrailId}/incidents:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Guardrail id
+        in: path
+        name: guardrailId
+        required: true
+        type: string
+      - default: 0
+        description: Номер страницы
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListGuardrailIncidentsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить все гвардрейл инциденты с пагинацией
+      tags:
+      - guardrail
+  /api/v1/experiments/{id}/insight:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: period start
+        in: query
+        name: start
+        required: true
+        type: string
+      - description: period start
+        in: query
+        name: end
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.InsightReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить отчет по эксперименту
+      tags:
+      - report
+  /api/v1/experiments/{id}/learnings:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.LearningResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить лернинг эксперимента
+      tags:
+      - learning
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateLearningRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.LearningResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: создать лернинг
+      tags:
+      - learning
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateLearningRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.LearningResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: обновить лернинг
+      tags:
+      - learning
+  /api/v1/experiments/{id}/learnings/similar:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: "5"
+        description: лимит похожих экспериментов
+        in: query
+        name: limit
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListLearningResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить похожие по айди
+      tags:
+      - learning
+  /api/v1/experiments/{id}/learnings/versions:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: changedBy
+        in: query
+        name: changedBy
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListLearningVersionsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить версии обучения
+      tags:
+      - learning
+  /api/v1/experiments/{id}/learnings/versions/{verId}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: version id
+        in: path
+        name: verId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.LearningVersionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить версию
+      tags:
+      - learning
+  /api/v1/experiments/{id}/metrics:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListMetricsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить все метрики эксперимента
+      tags:
+      - metric
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateMetricRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.MetricResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: создать метрику
+      tags:
+      - metric
+  /api/v1/experiments/{id}/metrics/{metricId}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Metric id
+        in: path
+        name: metricId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.MetricResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить метрику по ключу
+      tags:
+      - metric
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Metric id
+        in: path
+        name: metricId
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateMetricRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.MetricResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: обновить метрику по айди
+      tags:
+      - metric
+  /api/v1/experiments/{id}/ramp-plan:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.RampPlanResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение плана автопилота
+      tags:
+      - rampplan
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateRampPlanRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.RampPlanResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Создание плана автопилота
+      tags:
+      - rampplan
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateRampPlanRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.RampPlanResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Обновить автопилот
+      tags:
+      - rampplan
+  /api/v1/experiments/{id}/ramp-plan/decisions:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListRampPlanDecisions'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение решений автопеилота
+      tags:
+      - rampplan
+  /api/v1/experiments/{id}/ramp-plan/override:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: target stage
+        in: query
+        name: targetStage
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.RampPlanResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Перезаписать стадию автопилота
+      tags:
+      - rampplan
+  /api/v1/experiments/{id}/ramp-plan/pause:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.RampPlanResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Остановить автопилот
+      tags:
+      - rampplan
+  /api/v1/experiments/{id}/ramp-plan/resume:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.RampPlanResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Возобновить автопилот
+      tags:
+      - rampplan
+  /api/v1/experiments/{id}/ramp-plan/status:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateRampStatus'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.RampPlanResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Обновить статус автопилота
+      tags:
+      - rampplan
+  /api/v1/experiments/{id}/report:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: period start
+        in: query
+        name: start
+        required: true
+        type: string
+      - description: period start
+        in: query
+        name: end
+        required: true
+        type: string
+      - default: HOUR
+        description: interval HOUR/DAY/WEEK/MONTH/YEAR
+        in: query
+        name: interval
+        type: string
+      - default: "1"
+        description: interval value
+        in: query
+        name: interval_value
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить отчет
+      tags:
+      - report
+  /api/v1/experiments/{id}/report-segment:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: period start
+        in: query
+        name: start
+        required: true
+        type: string
+      - description: period start
+        in: query
+        name: end
+        required: true
+        type: string
+      - description: period start
+        in: query
+        name: segment
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SegmentedReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить сегментированный отчет
+      tags:
+      - report
+  /api/v1/experiments/{id}/review:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateDecisionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.DecisionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Создать решение по поводу эксперимента
+      tags:
+      - experiments
+  /api/v1/experiments/{id}/salt:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateExperimentSaltRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ExperimentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Поменять соль
+      tags:
+      - experiments
+  /api/v1/experiments/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment  id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateExperimentStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ExperimentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Поменять статус
+      tags:
+      - experiments
+  /api/v1/experiments/{id}/versions:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: кем изменено
+        in: query
+        name: changedBy
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListExperimentVersionsRequest'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение версий эксперимента
+      tags:
+      - experiments
+  /api/v1/experiments/{id}/versions/{verId}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: experiment id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: version version id
+        in: path
+        name: verId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ExperimentVersionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение версии эксперимента по айди
+      tags:
+      - experiments
+  /api/v1/experiments/decide:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.GetRuntimeDecideRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.RuntimeDecideResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получить решение по показу
+      tags:
+      - experiments
+  /api/v1/experiments/targeting:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.RemoveTargetingFieldsRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Удаление правил таргетинга
+      tags:
+      - experiments
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.GetTargetingFieldsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение правил таргетинга
+      tags:
+      - experiments
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.AddTargetingFieldsRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.GetTargetingFieldsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Создание правил таргетинга
+      tags:
+      - experiments
+  /api/v1/flags:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - default: 0
+        description: Номер страницы
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListFeatureResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение флагов
+      tags:
+      - flags
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateFeatureRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.FeatureResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Создание флага
+      tags:
+      - flags
+  /api/v1/flags/{id}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 'flag id '
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.FeatureResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение флага  по айди
+      tags:
+      - flags
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: 'flag id '
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateFeatureRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.FeatureResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Апдейт флага  по айди
+      tags:
+      - flags
+  /api/v1/notifications:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.GetListNotificationsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListNotificationsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить все правила уведомления
+      tags:
+      - notification
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateNotificationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.NotificationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: создать правило уведомлений
+      tags:
+      - notification
+  /api/v1/notifications/{notificationId}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: Notification id
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: удалить правило уведомления
+      tags:
+      - notification
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Notification id
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.NotificationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: получить правило уведомлений по айди
+      tags:
+      - notification
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Notification id
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateNotificationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.NotificationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: patch обновления правила уведомления
+      tags:
+      - notification
+  /api/v1/users:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - default: 0
+        description: Номер страницы
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        name: size
+        type: integer
+      - description: роль (admin/experimenter/approver/viewer)
+        in: query
+        name: role
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ListUserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение пользователей
+      tags:
+      - user
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Создание пользователя
+      tags:
+      - user
+  /api/v1/users/{id}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: user id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение пользователя по айди
+      tags:
+      - user
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: user id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Апдейт пользователя по айди
+      tags:
+      - user
+  /api/v1/users/{id}/role:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: user id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateUserRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Апдейт роли пользователя по айди
+      tags:
+      - user
+  /api/v1/users/me:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Получение себя
+      tags:
+      - user
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateMeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/entities.DomainError'
+      security:
+      - Bearer: []
+      summary: Апдейт себя
+      tags:
+      - user
+securityDefinitions:
+  Bearer:
+    description: '"Type ''Bearer TOKEN'' to correctly set the API Key"'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
